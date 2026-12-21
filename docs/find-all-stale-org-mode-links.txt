@@ -1,3 +1,4 @@
+# Hey Emacs, this is a -*- org -*- file ...
 #+TITLE:     Find all stale Org mode links
 #+DESCRIPTION:
 #+KEYWORDS:
@@ -28,17 +29,17 @@ Grep-search through files, ignoring =.svn= directories.
 - We don't look for HTTP(S) links.
 
 #+name: remove-some-links
-#+begin_src sh :results output :var toname="charge_dim"
+#+begin_src shell :results output :var toname="charge_dim"
 find . -not \( -name .svn -prune \) -type f \( -name "*.org" -o -name "*.txt" \) -print0 \
     | xargs -0 grep "\[\[" \
     | grep -v -E "\[\[(bbdb:|elisp:|gnus:|http://|https://|id:|info:|mailto:|shell:|<<|//)" \
-    | sed "s%^\([^:\[]*/\)\([^:\[]*\):%\2 \1:%g" \
-    | sed "s%^\([^:]*\):[^\[]*\[\[\([^]]*\)\].*%\1\2%g" \
-    | sed "s%file:%%" \
-    | sed "s%\(.*\)\*.*%\1%" \
-    | sed "s%\(.*\)#.*%\1%" \
-    | sed "s%\(.*\)::.*%\1%" \
-    | sed "s%/cygdrive/d/home/sva%~%"
+    | sed "s_^\([^:\[]*/\)\([^:\[]*\):_\2 \1:_g" \
+    | sed "s_^\([^:]*\):[^\[]*\[\[\([^]]*\)\].*_\1\2_g" \
+    | sed "s_file:__" \
+    | sed "s_\(.*\)\*.*_\1_" \
+    | sed "s_\(.*\)#.*_\1_" \
+    | sed "s_\(.*\)::.*_\1_" \
+    | sed "s_/cygdrive/d/home/sva_~_"
 #+end_src
 
 #+results: remove-some-links
@@ -79,7 +80,7 @@ org-help.org ~/Documents/this text
 #+end_src
 
 #+name: check-them
-#+begin_src sh :stdin remove-some-links :results output
+#+begin_src shell :stdin remove-some-links :results output
 while read; do
     infile=$(echo "$REPLY" | awk '// {print $1;}')
     link=$(echo "$REPLY" | awk '// {print $2;}')
@@ -119,7 +120,7 @@ cat >| foo <<EOF
 EOF
 *************** END
 
-#+begin_src sh :tangle ~/bin/find-all-stale-org-mode-links :noweb yes :padline no
+#+begin_src shell :tangle ~/bin/find-all-stale-org-mode-links :noweb yes :padline no
 #!/bin/sh
 
 printf "Checking links, please wait (this can take a while)...\n"
